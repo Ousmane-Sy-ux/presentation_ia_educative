@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Présentation du projet d'Assistant IA pour l'apprentissage - Upload de documents et interactions intelligentes">
+    <meta name="author" content="Votre Nom">
+    <meta name="theme-color" content="#3B82F6">
+    <title>Présentation - Assistant IA Éducative</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone pour JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        #root {
+            min-height: 100vh;
+        }
+
+        /* Animation de fondu pour les transitions */
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 300ms, transform 300ms;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // ============================================
+        // COMPOSANTS D'ICÔNES SVG
+        // ============================================
+        
+        const Brain = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+        );
+
+        const Target = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+        );
+
+        const Sparkles = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+        );
+
+        const Upload = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+        );
+
+        const MessageSquare = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+        );
+
+        const Zap = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+        );
+
+        const FileText = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+        );
+
+        const Users = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+        );
+
+        const BookOpen = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        );
+
+        const ChevronRight = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        // ============================================
+        // COMPOSANT PRINCIPAL
+        // ============================================
+        
+        function App() {
+            const [slideActuelle, setSlideActuelle] = useState(0);
+
+            // Gestion du clavier pour navigation
+            useEffect(() => {
+                const handleKeyPress = (e) => {
+                    if (e.key === 'ArrowRight') suivant();
+                    if (e.key === 'ArrowLeft') precedent();
+                };
+                
+                window.addEventListener('keydown', handleKeyPress);
+                return () => window.removeEventListener('keydown', handleKeyPress);
+            }, [slideActuelle]);
+
+            // ============================================
+            // DONNÉES DES SLIDES
+            // ============================================
+            
+            const slides = [
+                {
+                    titre: "Assistant IA pour l'Apprentissage",
+                    soustitre: "Transformez vos documents académiques en expérience d'apprentissage interactive",
+                    icone: <Brain className="w-20 h-20 text-blue-600" />,
+                    contenu: null
+                },
+                {
+                    titre: "Le Problème",
+                    soustitre: "Les défis de l'apprentissage moderne",
+                    icone: <Target className="w-16 h-16 text-red-500" />,
+                    contenu: (
+                        <div className="space-y-6 text-left max-w-3xl mx-auto">
+                            <div className="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
+                                <h3 className="font-semibold text-xl mb-3 text-gray-800">Les étudiants font face à plusieurs obstacles :</h3>
+                                <div className="space-y-3 text-gray-700">
+                                    <p>• Difficulté à comprendre des concepts complexes dans les cours magistraux</p>
+                                    <p>• Manque d'accès à un accompagnement personnalisé 24/7</p>
+                                    <p>• Volume important de documents PDF et supports de cours difficiles à assimiler</p>
+                                    <p>• Besoin d'explications adaptées à leur niveau de compréhension</p>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    titre: "Notre Solution",
+                    soustitre: "Une plateforme IA intelligente et accessible",
+                    icone: <Sparkles className="w-16 h-16 text-blue-600" />,
+                    contenu: (
+                        <div className="max-w-4xl mx-auto">
+                            <p className="text-xl text-gray-700 mb-8">Une application qui permet aux étudiants d'interagir avec leurs documents académiques grâce à l'intelligence artificielle</p>
+                            <div className="grid md:grid-cols-3 gap-6">
+                                <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl hover:shadow-lg transition-shadow duration-300">
+                                    <Upload className="w-12 h-12 text-blue-600 mb-4" />
+                                    <h4 className="font-bold text-lg mb-2">Upload Simple</h4>
+                                    <p className="text-gray-700">Déposez vos cours, modules et PDF en quelques clics</p>
+                                </div>
+                                <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl hover:shadow-lg transition-shadow duration-300">
+                                    <MessageSquare className="w-12 h-12 text-purple-600 mb-4" />
+                                    <h4 className="font-bold text-lg mb-2">Dialogue Intelligent</h4>
+                                    <p className="text-gray-700">Posez des questions naturelles sur votre contenu</p>
+                                </div>
+                                <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl hover:shadow-lg transition-shadow duration-300">
+                                    <Brain className="w-12 h-12 text-green-600 mb-4" />
+                                    <h4 className="font-bold text-lg mb-2">Explications IA</h4>
+                                    <p className="text-gray-700">Obtenez des réponses adaptées et personnalisées</p>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    titre: "Fonctionnalités Clés",
+                    soustitre: "Ce qui rend notre plateforme unique",
+                    icone: <Zap className="w-16 h-16 text-yellow-500" />,
+                    contenu: (
+                        <div className="max-w-4xl mx-auto space-y-6 text-left">
+                            <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500 hover:shadow-xl transition-shadow duration-300">
+                                <h4 className="font-bold text-xl mb-3 flex items-center gap-3">
+                                    <FileText className="w-6 h-6 text-blue-600" />
+                                    Analyse Avancée de Documents
+                                </h4>
+                                <p className="text-gray-700">Support multi-formats (PDF, DOCX, PPT) avec extraction intelligente du contenu</p>
+                            </div>
+                            
+                            <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-purple-500 hover:shadow-xl transition-shadow duration-300">
+                                <h4 className="font-bold text-xl mb-3 flex items-center gap-3">
+                                    <MessageSquare className="w-6 h-6 text-purple-600" />
+                                    Chat Contextuel
+                                </h4>
+                                <p className="text-gray-700">Conversations naturelles qui comprennent le contexte de vos documents</p>
+                            </div>
+                            
+                            <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500 hover:shadow-xl transition-shadow duration-300">
+                                <h4 className="font-bold text-xl mb-3 flex items-center gap-3">
+                                    <Brain className="w-6 h-6 text-green-600" />
+                                    Génération d'Explications
+                                </h4>
+                                <p className="text-gray-700">Simplification de concepts complexes, exemples pratiques et analogies adaptées</p>
+                            </div>
+                            
+                            <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-yellow-500 hover:shadow-xl transition-shadow duration-300">
+                                <h4 className="font-bold text-xl mb-3 flex items-center gap-3">
+                                    <Sparkles className="w-6 h-6 text-yellow-600" />
+                                    Apprentissage Personnalisé
+                                </h4>
+                                <p className="text-gray-700">Adaptation au niveau de chaque étudiant avec suggestions de ressources complémentaires</p>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    titre: "Architecture Technique",
+                    soustitre: "Une solution robuste et scalable",
+                    icone: <Zap className="w-16 h-16 text-blue-600" />,
+                    contenu: (
+                        <div className="max-w-4xl mx-auto space-y-6">
+                            <div className="grid md:grid-cols-2 gap-6 text-left">
+                                <div className="bg-gray-50 p-6 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                                    <h4 className="font-bold text-lg mb-4 text-blue-600">Frontend</h4>
+                                    <ul className="space-y-2 text-gray-700">
+                                        <li>• Interface web responsive</li>
+                                        <li>• Design intuitif et moderne</li>
+                                        <li>• Upload drag-and-drop</li>
+                                        <li>• Chat en temps réel</li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-gray-50 p-6 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                                    <h4 className="font-bold text-lg mb-4 text-purple-600">Backend</h4>
+                                    <ul className="space-y-2 text-gray-700">
+                                        <li>• API RESTful sécurisée</li>
+                                        <li>• Traitement de documents</li>
+                                        <li>• Intégration modèles IA</li>
+                                        <li>• Base de données vectorielle</li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-gray-50 p-6 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                                    <h4 className="font-bold text-lg mb-4 text-green-600">IA & ML</h4>
+                                    <ul className="space-y-2 text-gray-700">
+                                        <li>• Modèles de langage avancés (GPT/Claude)</li>
+                                        <li>• RAG (Retrieval Augmented Generation)</li>
+                                        <li>• Embeddings sémantiques</li>
+                                        <li>• Fine-tuning pour l'éducation</li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-gray-50 p-6 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                                    <h4 className="font-bold text-lg mb-4 text-yellow-600">Infrastructure</h4>
+                                    <ul className="space-y-2 text-gray-700">
+                                        <li>• Cloud hosting scalable</li>
+                                        <li>• Sécurité des données</li>
+                                        <li>• Authentification utilisateurs</li>
+                                        <li>• Monitoring et analytics</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    titre: "Cas d'Usage",
+                    soustitre: "Comment les étudiants utilisent la plateforme",
+                    icone: <BookOpen className="w-16 h-16 text-green-600" />,
+                    contenu: (
+                        <div className="max-w-4xl mx-auto space-y-6 text-left">
+                            <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-lg hover:shadow-lg transition-shadow duration-300">
+                                <h4 className="font-bold text-lg mb-2">📚 Révision d'examens</h4>
+                                <p className="text-gray-700 italic">"J'upload mes notes de cours et je demande à l'IA de me générer des quiz et des résumés pour préparer mes partiels"</p>
+                            </div>
+                            
+                            <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-lg hover:shadow-lg transition-shadow duration-300">
+                                <h4 className="font-bold text-lg mb-2">🔬 Compréhension de concepts complexes</h4>
+                                <p className="text-gray-700 italic">"Je ne comprends pas cette formule mathématique, l'IA me l'explique étape par étape avec des exemples concrets"</p>
+                            </div>
+                            
+                            <div className="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-lg hover:shadow-lg transition-shadow duration-300">
+                                <h4 className="font-bold text-lg mb-2">📖 Analyse de documents de recherche</h4>
+                                <p className="text-gray-700 italic">"J'upload des articles scientifiques et l'IA m'aide à en extraire les points clés pour mon mémoire"</p>
+                            </div>
+                            
+                            <div className="bg-gradient-to-r from-yellow-50 to-yellow-100 p-6 rounded-lg hover:shadow-lg transition-shadow duration-300">
+                                <h4 className="font-bold text-lg mb-2">💡 Apprentissage autonome</h4>
+                                <p className="text-gray-700 italic">"Je pose des questions de suivi pour approfondir ma compréhension à mon propre rythme"</p>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    titre: "Marché & Opportunités",
+                    soustitre: "Un secteur en pleine croissance",
+                    icone: <Users className="w-16 h-16 text-purple-600" />,
+                    contenu: (
+                        <div className="max-w-4xl mx-auto space-y-6">
+                            <div className="grid md:grid-cols-3 gap-6">
+                                <div className="bg-blue-100 p-6 rounded-xl text-center hover:bg-blue-200 transition-colors duration-300">
+                                    <div className="text-4xl font-bold text-blue-600 mb-2">2.6M+</div>
+                                    <p className="text-gray-700">Étudiants universitaires en France</p>
+                                </div>
+                                <div className="bg-purple-100 p-6 rounded-xl text-center hover:bg-purple-200 transition-colors duration-300">
+                                    <div className="text-4xl font-bold text-purple-600 mb-2">15%</div>
+                                    <p className="text-gray-700">Croissance annuelle de l'EdTech IA</p>
+                                </div>
+                                <div className="bg-green-100 p-6 rounded-xl text-center hover:bg-green-200 transition-colors duration-300">
+                                    <div className="text-4xl font-bold text-green-600 mb-2">24/7</div>
+                                    <p className="text-gray-700">Support d'apprentissage disponible</p>
+                                </div>
+                            </div>
+                            
+                            <div className="bg-white p-6 rounded-lg shadow-md text-left">
+                                <h4 className="font-bold text-xl mb-4">Cibles Principales</h4>
+                                <div className="space-y-3 text-gray-700">
+                                    <p>• Étudiants universitaires (Licence, Master, Doctorat)</p>
+                                    <p>• Établissements d'enseignement supérieur</p>
+                                    <p>• Organismes de formation professionnelle</p>
+                                    <p>• Apprenants en formation continue</p>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    titre: "Vision & Prochaines Étapes",
+                    soustitre: "Notre feuille de route",
+                    icone: <ChevronRight className="w-16 h-16 text-blue-600" />,
+                    contenu: (
+                        <div className="max-w-4xl mx-auto space-y-6 text-left">
+                            <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg shadow-lg">
+                                <h4 className="font-bold text-xl mb-3">🎯 Vision</h4>
+                                <p className="text-lg">Devenir l'assistant IA incontournable pour l'apprentissage académique, accessible à tous les étudiants francophones</p>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div className="bg-gray-50 p-6 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                                    <h4 className="font-bold text-lg mb-3 text-blue-600">Phase 1 - MVP (3 mois)</h4>
+                                    <ul className="space-y-2 text-gray-700">
+                                        <li>✓ Upload de PDF</li>
+                                        <li>✓ Chat basique avec documents</li>
+                                        <li>✓ Génération d'explications</li>
+                                        <li>✓ Interface web fonctionnelle</li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-gray-50 p-6 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                                    <h4 className="font-bold text-lg mb-3 text-purple-600">Phase 2 - Expansion (6 mois)</h4>
+                                    <ul className="space-y-2 text-gray-700">
+                                        <li>• Support multi-formats</li>
+                                        <li>• Quiz & exercices générés</li>
+                                        <li>• Collaboration entre étudiants</li>
+                                        <li>• Application mobile</li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-gray-50 p-6 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                                    <h4 className="font-bold text-lg mb-3 text-green-600">Phase 3 - Scale (12 mois)</h4>
+                                    <ul className="space-y-2 text-gray-700">
+                                        <li>• Intégrations LMS (Moodle, etc.)</li>
+                                        <li>• Analytics pour enseignants</li>
+                                        <li>• Modèle freemium</li>
+                                        <li>• Partenariats universités</li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-gray-50 p-6 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                                    <h4 className="font-bold text-lg mb-3 text-yellow-600">Phase 4 - International</h4>
+                                    <ul className="space-y-2 text-gray-700">
+                                        <li>• Support multilingue</li>
+                                        <li>• Expansion européenne</li>
+                                        <li>• API pour développeurs</li>
+                                        <li>• Marketplace de contenus</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    titre: "Rejoignez-nous",
+                    soustitre: "Transformons ensemble l'apprentissage",
+                    icone: <Sparkles className="w-20 h-20 text-blue-600" />,
+                    contenu: (
+                        <div className="max-w-3xl mx-auto space-y-8">
+                            <p className="text-2xl text-gray-700 font-light">Nous construisons l'avenir de l'éducation assistée par IA</p>
+                            
+                            <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-8 rounded-xl shadow-2xl">
+                                <h4 className="font-bold text-2xl mb-4">Nous recherchons :</h4>
+                                <div className="space-y-3 text-lg">
+                                    <p>• Investisseurs passionnés par l'EdTech</p>
+                                    <p>• Partenaires universitaires</p>
+                                    <p>• Talents tech & IA</p>
+                                    <p>• Early adopters étudiants</p>
+                                </div>
+                            </div>
+                            
+                            <div className="text-center pt-6">
+                                <p className="text-xl text-gray-600 mb-4">Prêt à révolutionner l'apprentissage ?</p>
+                                <p className="text-3xl font-bold text-blue-600">Contactez-nous !</p>
+                            </div>
+                        </div>
+                    )
+                }
+            ];
+
+            // ============================================
+            // FONCTIONS DE NAVIGATION
+            // ============================================
+            
+            const suivant = () => {
+                if (slideActuelle < slides.length - 1) {
+                    setSlideActuelle(slideActuelle + 1);
+                }
+            };
+
+            const precedent = () => {
+                if (slideActuelle > 0) {
+                    setSlideActuelle(slideActuelle - 1);
+                }
+            };
+
+            const allerASlide = (index) => {
+                setSlideActuelle(index);
+            };
+
+            const slide = slides[slideActuelle];
+
+            // ============================================
+            // RENDU PRINCIPAL
+            // ============================================
+            
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4 md:p-8">
+                    <div className="max-w-7xl mx-auto">
+                        {/* Carte principale de la slide */}
+                        <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-12 min-h-[600px] flex flex-col justify-between">
+                            
+                            {/* En-tête de la slide */}
+                            <div className="text-center mb-8">
+                                <div className="flex justify-center mb-6">
+                                    {slide.icone}
+                                </div>
+                                <h1 className="text-3xl md:text-5xl font-bold text-gray-800 mb-4">{slide.titre}</h1>
+                                <p className="text-lg md:text-2xl text-gray-600">{slide.soustitre}</p>
+                            </div>
+
+                            {/* Contenu de la slide */}
+                            <div className="flex-grow flex items-center justify-center">
+                                {slide.contenu}
+                            </div>
+
+                            {/* Navigation */}
+                            <div className="mt-8">
+                                <div className="flex justify-between items-center">
+                                    <button
+                                        onClick={precedent}
+                                        disabled={slideActuelle === 0}
+                                        className="px-4 md:px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                                    >
+                                        ← Précédent
+                                    </button>
+                                    
+                                    <div className="flex gap-2">
+                                        {slides.map((_, index) => (
+                                            <button
+                                                key={index}
+                                                onClick={() => allerASlide(index)}
+                                                aria-label={`Aller à la slide ${index + 1}`}
+                                                className={`h-3 rounded-full transition-all duration-300 ${
+                                                    index === slideActuelle 
+                                                        ? 'bg-blue-600 w-8' 
+                                                        : 'bg-gray-300 hover:bg-gray-400 w-3'
+                                                }`}
+                                            />
+                                        ))}
+                                    </div>
+                                    
+                                    <button
+                                        onClick={suivant}
+                                        disabled={slideActuelle === slides.length - 1}
+                                        className="px-4 md:px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                                    >
+                                        Suivant →
+                                    </button>
+                                </div>
+                                
+                                <div className="text-center mt-4 text-gray-500">
+                                    Slide {slideActuelle + 1} / {slides.length}
+                                </div>
+                                
+                                {/* Instructions clavier */}
+                                <div className="text-center mt-2 text-gray-400 text-sm">
+                                    Utilisez les flèches ← → du clavier pour naviguer
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="text-center mt-6 text-gray-500 text-sm">
+                            <p>© 2025 Assistant IA Éducative - Présentation du projet</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // RENDU DE L'APPLICATION
+        // ============================================
+        
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
